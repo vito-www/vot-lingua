@@ -1,0 +1,66 @@
+{
+  "name": "vot-learn",
+  "version": "1.0.0",
+  "author": "Toil",
+  "license": "MIT",
+  "description": "Video translation and language practice with subtitles, Anki, asbplayer and Obsidian",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vito-www/vot-lingua.git"
+  },
+  "keywords": [
+    "cli",
+    "vot",
+    "voice-over-translation"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.6",
+    "@crxjs/vite-plugin": "^2.7.1",
+    "@toil/translate": "^1.10.0",
+    "@types/bun": "^1.3.14",
+    "lefthook": "^2.1.10",
+    "npm-run-all2": "^9.0.3",
+    "sass": "^1.102.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.2.0",
+    "zip-a-folder": "^6.1.3"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check:release": "tsc --noEmit && tsc -p src/tsconfig.json --noEmit && npm run test:release",
+    "fixture:settings": "vite build --config tests/settings-ui/vite.config.mjs",
+    "test:long-ui": "vite build --config tests/long-video-ui/vite.config.mjs && node tests/long-video-ui/restart.cjs",
+    "test:release": "node --experimental-transform-types --import ./tests/register-ts.mjs --test tests/lingua-asbplayer.test.ts tests/lingua-audio-tap.test.ts tests/lingua-capture-flow.test.ts tests/lingua-delivery.test.ts tests/lingua-drafts.test.ts tests/lingua-dual.test.ts tests/lingua-editor.test.ts tests/lingua-extension-storage.test.ts tests/lingua-frame.test.ts tests/lingua-obsidian.test.ts tests/lingua-profiles.test.ts tests/lingua-recording.test.ts tests/long-video-mixer.test.mjs tests/long-video-archive.test.mjs",
+    "test:unit": "bun test",
+    "test:unit:watch": "bun test --watch",
+    "test:ui": "vite build --config vite/vite.test-ui.config.ts",
+    "build:gm:default": "vite build --config vite/vite.config.ts",
+    "build:gm:min": "vite build --mode minify --config vite/vite.config.ts",
+    "build:gm": "run-p build:gm:default build:gm:min",
+    "build:ext": "run-p build:chrome build:firefox",
+    "build:chrome": "vite build --config vite/vite.extension.crxjs.config.ts",
+    "build:firefox": "vite build --config vite/vite.extension.config.ts",
+    "build:dev": "vite build --mode development --config vite/vite.config.ts",
+    "dev": "vite build --watch --mode development --config vite/vite.config.ts",
+    "format": "bunx @biomejs/biome check --write --unsafe ./src ./vite ./scripts",
+    "lint": "bunx @biomejs/biome lint ./src ./vite ./scripts",
+    "check": "bunx tsc --noEmit && bunx tsc -p src/tsconfig.json --noEmit",
+    "gen:wiki": "bun run ./scripts/wiki-gen/index.js",
+    "autobuild": "bun run ./scripts/autobuild.ts",
+    "zip:source": "bun ./scripts/zip/get-source.ts",
+    "localize": "bunx \"@toil/localize-tui\""
+  },
+  "dependencies": {
+    "@toil/gm-types": "^1.0.5",
+    "@vot.js/ext": "^3.0.3",
+    "@vot.js/core": "^3.0.3",
+    "@vot.js/shared": "^3.0.3",
+    "astring": "1.9.0",
+    "bowser": "^2.14.1",
+    "chaimu": "^1.1.0",
+    "lit-html": "^3.3.3",
+    "meriyah": "6.1.4"
+  },
+  "private": true
+}

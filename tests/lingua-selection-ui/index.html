@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lingua selection regression</title>
+<p><i id="first">alpha</i>. First beta. Pick beta or <b id="last">beta</b>.</p>
+<pre id="result">Running…</pre>
+<script type="module">
+  // Serve the repository root after build:ext. Use ?firefox for its bundle.
+  async function run() {
+    let toolbarClick, shadow, note;
+    let attempts = 0;
+    const listeners = [];
+    const translations = new Map();
+    const lookups = [];
+    const attachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (options) {
+      shadow = attachShadow.call(this, options);
+      return shadow;
+    };
+    window.chrome ??= {};
+    window.chrome.runtime = {
+      onMessage: { addListener: (fn) => listeners.push(fn) },
+      sendMessage(message, reply) {
+        if (message.action === "lookup") lookups.push(message.text);
+        listeners.some((fn) => fn(message, {}, reply) === true);
+      },
+    };
+    window.chrome.storage = { local: { get(defaults, reply) {
+      reply({ ...defaults, linguaAnkiEnabled: true, linguaAnkiDeck: "Test" });
+    } } };
+    window.chrome.action = { onClicked: { addListener(fn) { toolbarClick = fn; } } };
+    window.chrome.scripting = { async executeScript({ func }) { func(); } };
+    window.fetch = async (_url, init) => {
+      const request = JSON.parse(init.body);
+      if (request.text) {
+        const value = await new Promise((resolve) => translations.set(request.text[0], resolve));
+        return Response.json({ translations: [value] });
+      }
+      let result;
+      switch (request.action) {
+        case "modelNames": result = ["VOT Lingua"]; break;
+        case "deckNames": result = ["Test"]; break;
+        case "canAddNotesWithErrorDetail": result = [{ canAdd: true }]; break;
+        case "addNote":
+          if (++attempts === 1) return Response.json({ result: null, error: "test failure" });
+          note = request.params.note;
+          result = 123;
+          break;
+        default: throw Error("Unexpected request " + request.action);
+      }
+      return Response.json({ result, error: null });
+    };
+
+    if (location.search === "?firefox") await import("../../dist-ext/firefox/background.js");
+    else await import("../../dist-ext/chrome/service-worker-loader.js");
+    toolbarClick({ id: 1 });
+    const check = (ok, message) => { if (!ok) throw Error(message); };
+    async function waitFor(predicate, message) {
+      for (let i = 0; i < 100; i++) {
+        if (predicate()) return;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      throw Error(message);
+    }
+    async function select(id) {
+      const el = document.getElementById(id);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+      await waitFor(() => translations.has(el.textContent), "Translation did not start");
+    }
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    await select("first");
+    await select("last");
+    const save = shadow.querySelector(".row button:last-child");
+    check(save.disabled, "Save enabled before translation");
+    translations.get("beta")("second translation");
+    await waitFor(() => !save.disabled, "Translation did not finish");
+    translations.get("alpha")("first translation");
+    await tick();
+    check(lookups.join() === "beta", "Stale dictionary lookup");
+    save.click();
+    await waitFor(() => !save.disabled, "Cannot retry after Anki failure");
+    check(attempts === 1, "Anki save failed before addNote: " + save.textContent);
+    save.click();
+    await waitFor(() => note && save.textContent === "Добавлено", "Retry did not complete");
+    check(save.disabled && attempts === 2, "Successful save can be repeated");
+    check(note.fields.WordTranslation === "second translation", "Translation from previous selection");
+    check(note.fields.Sentence === "Pick beta or <b>beta</b>.", "Wrong occurrence in saved sentence");
+    const toggle = shadow.querySelector(".toggle");
+    toggle.click();
+    toggle.click();
+    check(getComputedStyle(shadow.querySelector(".ctxs")).display === "none", "Contexts still visible");
+  }
+  run().then(
+    () => { document.querySelector("#result").textContent = "PASS"; },
+    (e) => { document.querySelector("#result").textContent = "FAIL " + e; },
+  );
+</script>

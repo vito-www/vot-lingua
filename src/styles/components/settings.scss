@@ -1,0 +1,337 @@
+.vot-settings-section {
+  border: 1px solid var(--vot-border-color);
+  border-radius: var(--vot-radius-l);
+  padding: var(--vot-space-2);
+  background: rgba(var(--vot-helper-onsurface-rgb), 0.03);
+  display: flex;
+  flex-direction: column;
+
+  // Avoid `gap` for predictable layout across host pages.
+  & > * {
+    margin: 0 !important;
+  }
+
+  // Spacing between header and content.
+  & > * + * {
+    margin-top: var(--vot-space-2) !important;
+  }
+}
+
+.vot-settings-section-header {
+  margin: 0 !important;
+  padding: 0.45em 0.5em !important;
+  border-radius: var(--vot-radius-m);
+}
+
+.vot-settings-section-header .vot-details-arrow-icon {
+  transition: transform var(--vot-duration-medium) var(--vot-easing-standard);
+}
+
+.vot-settings-section-header[data-open="true"] .vot-details-arrow-icon {
+  transform: scale(1.25) rotate(0deg);
+}
+
+.vot-settings-section-content {
+  // Shared grid variables for "settings rows".
+  // Components (select/slider) read these to align their right column.
+  // Controls are no longer pushed to the far right edge of the dialog.
+  // We still use a "comfort" width so dropdown pills are consistent.
+  --vot-settings-control-width: 200px;
+  // Slightly tighter vertical rhythm for long settings pages.
+  --vot-settings-row-gap: var(--vot-space-2);
+
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--vot-space-1) var(--vot-space-1);
+
+  & > * {
+    margin: 0 !important;
+  }
+
+  & > * + * {
+    margin-top: var(--vot-settings-row-gap) !important;
+  }
+
+  // Consistent padding + full-row hit area.
+  // IMPORTANT: never override component `display` values here. Some controls
+  // (hotkey, select, slider) rely on flex/grid internally.
+  // Apply only to *direct* children.
+  // Some rows are composite controls (e.g. Select/Slider with a checkbox as
+  // the label element). Styling nested `.vot-checkbox` would add double
+  // padding and break alignment.
+  & > .vot-checkbox,
+  & > .vot-hotkey,
+  & > .vot-textfield,
+  & > .vot-select,
+  & > .vot-slider {
+    width: 100% !important;
+    padding: var(--vot-space-1);
+    box-sizing: border-box;
+  }
+}
+
+// Every settings-only text field uses stacked labels. Long placeholders in
+// narrow dialogs otherwise overlap the following control when the field is empty.
+.vot-settings-scope :is(.vot-settings-section-content, .vot-lingua-settings, .vot-dialog-temp .vot-dialog-body-container) {
+  // ---------------------------------------------------------------------
+  // Textfields (Settings-only override)
+  // ---------------------------------------------------------------------
+  // The legacy Material-style outlined input notches can render as stray
+  // "ASCII" looking corners in the Proxy section (see screenshots).
+  // In settings, use a simpler stacked label + input pattern.
+  & > .vot-textfield {
+    display: flex !important;
+    flex-direction: column;
+    gap: var(--vot-space-1);
+    padding-top: 0 !important; // remove legacy notch offset
+  }
+
+  & > .vot-textfield > span,
+  & > .vot-textfield > :is(input, textarea):not(:focus):placeholder-shown + span {
+    // Label
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-height: none !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    color: rgba(var(--vot-helper-onsurface-rgb), 0.72) !important;
+    cursor: default !important;
+    pointer-events: none !important;
+    order: 0;
+
+    &::before,
+    &::after {
+      content: none !important;
+      display: none !important;
+    }
+  }
+
+  & > .vot-textfield > input,
+  & > .vot-textfield > textarea {
+    // Control
+    order: 1;
+    width: 100% !important;
+    height: 36px !important;
+    padding: 0 var(--vot-space-3) !important;
+    border: 1px solid var(--vot-border-color) !important;
+    border-radius: var(--vot-radius-s) !important;
+    background: rgba(var(--vot-helper-onsurface-rgb), 0.04) !important;
+    color: rgba(var(--vot-helper-onsurface-rgb), 0.9) !important;
+    -webkit-text-fill-color: currentColor !important;
+    box-shadow: none !important;
+    transition:
+      border-color var(--vot-duration-fast) var(--vot-easing-standard),
+      background-color var(--vot-duration-fast) var(--vot-easing-standard);
+  }
+
+  // Multi-line should stay comfortable.
+  & > .vot-textfield > textarea {
+    min-height: 84px !important;
+    height: auto !important;
+    padding: var(--vot-space-2) var(--vot-space-3) !important;
+    resize: vertical;
+  }
+
+  & > .vot-textfield > input::placeholder,
+  & > .vot-textfield > textarea::placeholder {
+    color: rgba(var(--vot-helper-onsurface-rgb), 0.55) !important;
+  }
+
+  // Prevent legacy notch borders from reappearing on hover/placeholder.
+  & > .vot-textfield:hover > input,
+  & > .vot-textfield:hover > textarea {
+    border-color: var(--vot-border-color-hover) !important;
+  }
+
+  & > .vot-textfield > input:not(:focus):placeholder-shown,
+  & > .vot-textfield > textarea:not(:focus):placeholder-shown {
+    border-color: var(--vot-border-color) !important;
+  }
+
+  & > .vot-textfield > input:focus,
+  & > .vot-textfield > textarea:focus {
+    border-color: rgba(var(--vot-primary-rgb), 0.7) !important;
+  }
+}
+
+// Киноночь. The portal also owns nested select dialogs and tooltips, but
+// never the video toolbar, subtitles, or unrelated dialogs in the same root.
+.vot-settings-scope {
+  display: contents;
+  color-scheme: dark;
+  --vot-surface-rgb: 20, 21, 27;        // #14151B
+  --vot-ondialog-rgb: 35, 37, 48;       // #232530
+  --vot-onsurface-rgb: 243, 238, 230;   // #F3EEE6
+  --vot-primary-rgb: 255, 171, 128;     // #FFAB80
+  --vot-onprimary-rgb: var(--vot-surface-rgb);
+  --vot-settings-night: rgb(var(--vot-surface-rgb));
+  --vot-settings-panel: rgb(var(--vot-ondialog-rgb));
+  --vot-settings-ink: rgb(var(--vot-onsurface-rgb));
+  --vot-settings-peach: rgb(var(--vot-primary-rgb));
+  --vot-settings-muted: #bcbcc8;
+  --vot-settings-rule: #3c3e4c;
+  --vot-border-color: #787b8b;
+  --vot-border-color-hover: var(--vot-settings-peach);
+  --vot-focus-ring-color: var(--vot-settings-peach);
+  --vot-focus-ring: 0 0 0 2px var(--vot-focus-ring-color);
+  --vot-focus-ring-offset: 0 0 0 4px var(--vot-settings-night);
+  --vot-error-rgb: 255, 147, 147;
+  --vot-settings-font: "Inter", "Segoe UI", system-ui, sans-serif;
+  accent-color: var(--vot-settings-peach);
+
+  &, vot-block, input, button, textarea, select {
+    --vot-font-family: var(--vot-settings-font) !important;
+    font-family: var(--vot-settings-font) !important;
+  }
+  .vot-dialog {
+    background: var(--vot-settings-night);
+    border-color: var(--vot-settings-rule);
+    color: var(--vot-settings-ink);
+    scrollbar-color: var(--vot-border-color) transparent;
+  }
+  .vot-dialog-title {
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    font-size: 21px;
+    font-weight: 700 !important;
+  }
+  .vot-dialog-body-container { gap: var(--vot-space-3); }
+  .vot-settings-section {
+    background: var(--vot-settings-panel);
+    border-color: var(--vot-settings-rule);
+    border-radius: var(--vot-radius-m);
+  }
+  .vot-settings-section-header {
+    color: var(--vot-settings-ink);
+    padding: 4px 8px !important;
+    border-radius: 8px !important;
+    > :first-child { font-weight: 700 !important; }
+    .vot-details-arrow-icon { fill: var(--vot-settings-muted); }
+    &[aria-expanded="true"] .vot-details-arrow-icon { fill: var(--vot-settings-peach); }
+    &:hover { background: rgba(var(--vot-onsurface-rgb), .05); }
+  }
+  .vot-settings-section-content {
+    padding: 0 4px 6px;
+    overflow-wrap: anywhere;
+    .vot-checkbox, .vot-label, .vot-slider, .vot-info, .vot-select {
+      color: var(--vot-settings-ink) !important;
+      font-size: 14px;
+    }
+    .vot-checkbox > input { border-radius: 5px !important; }
+    .vot-checkbox > input:not(:disabled):checked {
+      background-color: var(--vot-settings-peach);
+      border-color: var(--vot-settings-peach) !important;
+    }
+    .vot-checkbox > input:disabled + span { color: var(--vot-settings-muted) !important; }
+    .vot-info { flex-wrap: wrap; column-gap: var(--vot-space-2); }
+    .vot-info > :nth-child(2) {
+      min-width: min(105px, 100%);
+      margin-left: 0 !important;
+      color: var(--vot-settings-muted);
+    }
+    .vot-account, .vot-account-buttons { flex-wrap: wrap; gap: 8px; }
+    .vot-account-wrapper { min-width: 0; }
+    .vot-settings-maintainer,
+    .vot-settings-upstream {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      color: var(--vot-settings-peach);
+    }
+    .vot-settings-upstream {
+      font-size: 13px;
+      align-self: flex-start;
+      color: var(--vot-settings-muted);
+      &:hover { color: var(--vot-settings-peach); }
+    }
+  }
+
+  // Both engines drop the entire selector list if the other engine's slider
+  // pseudo-element is unknown. Keep track and thumb rules independent.
+  .vot-slider > input {
+    --rail: linear-gradient(to right,
+      var(--vot-settings-peach) 0 calc(var(--vot-progress, 0) * 100%),
+      var(--vot-border-color) calc(var(--vot-progress, 0) * 100%) 100%);
+    &::before { display: none !important; }
+    &::-webkit-slider-runnable-track {
+      height: 4px !important;
+      margin: 0 !important;
+      border-radius: 2px !important;
+      background: var(--rail) !important;
+    }
+    &::-moz-range-track {
+      height: 4px !important;
+      border-radius: 2px !important;
+      background: var(--rail) !important;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none !important;
+      width: 14px !important;
+      height: 14px !important;
+      margin: -5px 0 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: var(--vot-settings-peach) !important;
+      transform: none !important;
+    }
+    &::-moz-range-thumb {
+      width: 14px !important;
+      height: 14px !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: var(--vot-settings-peach) !important;
+      transform: none !important;
+    }
+    &::-moz-range-progress { background: transparent !important; }
+  }
+  .vot-select-outer {
+    background: var(--vot-settings-night);
+    color: var(--vot-settings-ink);
+    border-color: var(--vot-border-color) !important;
+    border-radius: 8px !important;
+    &:hover { border-color: var(--vot-settings-peach) !important; }
+  }
+  .vot-select-content-list .vot-select-content-item {
+    &:not([inert]):hover { background-color: var(--vot-settings-panel); }
+    &[data-vot-selected="true"] {
+      background: rgba(var(--vot-primary-rgb), .12);
+      color: var(--vot-settings-peach);
+    }
+  }
+  .vot-textfield > :is(input,textarea) {
+    background: var(--vot-settings-night) !important;
+    color: var(--vot-settings-ink) !important;
+    &::placeholder { color: var(--vot-settings-muted) !important; }
+    &:focus { border-color: var(--vot-settings-peach) !important; }
+  }
+  .vot-lingua-settings {
+    .vot-lingua-hint, .vot-lingua-check-status[data-state="busy"] { color: var(--vot-settings-muted); }
+    .vot-lingua-subheader { color: var(--vot-settings-peach); font-weight: 700 !important; }
+    .vot-lingua-check-button { color: var(--vot-settings-ink); line-height: 1.45; }
+  }
+  // A destructive reset is never the primary action. Emphasize sign-in
+  // only while signed out; the same control becomes Logout after sign-in.
+  .vot-account-wrapper[hidden] + .vot-account-buttons > .vot-outlined-button:not([disabled="true"]),
+  .vot-button:not([disabled="true"]) {
+    --vot-helper-theme: var(--vot-onprimary-rgb);
+    border-color: var(--vot-settings-peach) !important;
+    color: var(--vot-settings-night);
+    background-color: var(--vot-settings-peach);
+    font-weight: 700 !important;
+  }
+  .vot-outlined-button:not([disabled="true"]) { color: var(--vot-settings-peach); }
+  .vot-dialog-footer-container .vot-settings-reset:not([disabled="true"]) {
+    color: var(--vot-settings-ink);
+    &:hover { border-color: rgb(var(--vot-error-rgb)) !important; }
+  }
+  :is(a, button, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--vot-settings-peach) !important;
+    outline-offset: 2px;
+  }
+  @media (max-width: 480px) {
+    .vot-dialog { --vot-space-5: 12px; }
+    .vot-dialog-title { font-size: 19px; }
+    .vot-settings-section-content { --vot-settings-control-width: 132px; }
+  }
+}

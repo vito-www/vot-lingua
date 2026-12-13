@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Settings UI check</title>
+  <body style="margin:0;background:#191a22">
+    <script>
+      window.GM_getValue = (_, fallback) => fallback;
+      window.GM_setValue = () => {};
+      window.GM_xmlhttpRequest = () => { throw Error("Offline fixture"); };
+    </script>
+    <script src="settings.js"></script>
+  </body>
+</html>

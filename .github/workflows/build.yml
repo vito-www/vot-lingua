@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:release
+      - run: npm run build:ext
+      - run: npm run build:gm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vot-lingua
+          if-no-files-found: error
+          path: |
+            dist/vot*.user.js
+            dist-ext/vot-extension-chrome.zip
+            dist-ext/vot-extension-firefox.xpi
