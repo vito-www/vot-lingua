@@ -297,7 +297,9 @@ class LinguaRuntime {
     capture: LinguaCapture,
     translation?: Promise<{ text: string; failure: string }>,
     selectionRange?: { startMs: number; endMs: number },
+    isCurrent: () => boolean = () => true,
   ): Promise<void> {
+    if (!isCurrent()) return;
     const durationMs = capture.audio
       ? (() => {
           const wav = readClipWav(capture.audio);
@@ -346,12 +348,12 @@ class LinguaRuntime {
       const current = await this.recordingDrafts.applyTranslation(
         draft.id, draft.revision, result.text,
       );
-      if (!current || this.draftDialogOpen ||
+      if (!current || !isCurrent() || this.draftDialogOpen ||
           sourceJumpKey(location.href) !== sourceJumpKey(capture.source.url)) return;
       this.previewCapture(current);
       return;
     }
-    this.previewCapture(draft);
+    if (isCurrent()) this.previewCapture(draft);
   }
 
   private previewCapture(draft: RecordingDraft): void {
@@ -508,6 +510,7 @@ class LinguaRuntime {
   /** Held so the captured stream is not collected while the tap reads it. */
   private tapStream: MediaStream | null = null;
   private track: ProcessedSubtitles | null = null;
+  private captureContextRevision = 0;
   private trackVideoId: string | null = null;
   private get lines(): readonly SubtitleLine[] {
     return this.track?.subtitles ?? EMPTY_LINES;
@@ -663,6 +666,9 @@ class LinguaRuntime {
     language = "",
     onTranslationChanged?: () => void,
   ): void {
+    if (this.track !== subtitles || this.sourceLanguage !== language) {
+      this.captureContextRevision++;
+    }
     this.sourceLanguage = language;
     this.onTranslationChanged = onTranslationChanged;
     this.recording?.cancel("Запись отменена: субтитры сменились");
@@ -1203,6 +1209,7 @@ class LinguaRuntime {
       return;
     }
 
+    this.captureContextRevision++;
     this.video?.removeEventListener("playing", this.refreshRecordingAudio);
     this.video?.removeEventListener("loadeddata", this.refreshRecordingAudio);
     this.recording?.cancel("Запись отменена: видео сменилось");
@@ -2277,6 +2284,21 @@ class LinguaRuntime {
       translationLanguage: this.nativeLanguage,
     };
     const tap = this.tap;
+    const revision = this.captureContextRevision;
+    const mediaSrc = video.currentSrc;
+    const pageKey = sourceJumpKey(source.url);
+    const isCurrent = () =>
+      this.captureContextRevision === revision &&
+      this.video === video &&
+      video.currentSrc === mediaSrc &&
+      this.nativeLanguage === source.translationLanguage &&
+      sourceJumpKey(location.href) === pageKey;
+
+    const cancelIfStale = () => {
+      if (isCurrent()) return false;
+      this.showRecordingStatus("Захват отменён: видео или субтитры сменились");
+      return true;
+    };
 
     // Asked before any work is done, not reported after it. A silent card is
     // the single most common disappointment here, and the moment to find out is
@@ -2290,6 +2312,7 @@ class LinguaRuntime {
       videoId,
       startMs: line.startMs,
     });
+    if (cancelIfStale()) return;
 
     const translationTask = this.resolveLineTranslation(lineIndex, line).catch(
       (error) => ({ text: "", failure: String(error) }),
@@ -2299,7 +2322,8 @@ class LinguaRuntime {
     // still in the future and therefore not in the buffer yet. Waiting it out
     // is the difference between a whole sentence and a clipped fragment.
     if (tap) {
-      await this.waitForCueEnd(video, endMs);
+      await this.waitForCueEnd(video, endMs, isCurrent);
+      if (cancelIfStale()) return;
     }
 
     const clip =
@@ -2311,6 +2335,7 @@ class LinguaRuntime {
           buildMediaFilename(videoId, line.startMs, "wav"),
         )
       : undefined;
+    if (cancelIfStale()) return;
 
     const capture: LinguaCapture = {
       kind: "sentence",
@@ -2334,10 +2359,12 @@ class LinguaRuntime {
       capture.source.startMs = clip.startMs;
       capture.source.endMs = clip.endMs;
     }
-    await this.queueCapture(capture, translationTask, {
-      startMs: line.startMs,
-      endMs,
-    });
+    await this.queueCapture(
+      capture,
+      translationTask,
+      { startMs: line.startMs, endMs },
+      isCurrent,
+    );
   }
 
   decorate(options: DecorateOptions): void {
@@ -2596,7 +2623,11 @@ class LinguaRuntime {
    * clip is still better than a card that never gets made, and a pause means
    * the rest of the line is not coming on its own.
    */
-  private waitForCueEnd(video: HTMLVideoElement, endMs: number): Promise<void> {
+  private waitForCueEnd(
+    video: HTMLVideoElement,
+    endMs: number,
+    isCurrent: () => boolean,
+  ): Promise<void> {
     // A little past the trailing padding, so the tail is already buffered.
     const targetMs = endMs + 400;
     const remainingMs = targetMs - video.currentTime * 1000;
@@ -2610,6 +2641,7 @@ class LinguaRuntime {
 
       const tick = () => {
         if (
+          !isCurrent() ||
           video.currentTime * 1000 >= targetMs ||
           video.paused ||
           performance.now() > deadline

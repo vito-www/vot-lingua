@@ -1,3 +1,4 @@
+import { checkCaptureContext } from "./captureContext";
 import { checkLinguaRelease } from "./release";
 import { checkPlayerToolbar } from "./playerToolbar";
 import { encodeWav } from "../../src/lingua/capture/wav";
@@ -53,6 +54,7 @@ const close = () => {
 };
 
 async function run() {
+  await checkCaptureContext(check);
   checkPlayerToolbar(check);
   await checkLinguaRelease(check, until, dialog);
   const data = new Map<string, RecordingDraft>();
@@ -557,7 +559,7 @@ async function run() {
   await until(() => dialog()?.querySelector("textarea")?.value === "Он открыл дверь");
   check(dialog().querySelector("blockquote")?.textContent === "He opened the door",
     "rule note captures the last spoken cue");
-  check(dialog().querySelector("input")?.value === "языки", "rule note uses the language vault");
+  check(dialog().querySelector("input")?.value === "", "rule note starts without a preset vault in a fresh profile");
   (dialog().getRootNode() as ShadowRoot)
     .querySelector<HTMLElement>(".vot-dialog-close-button")?.click();
   more.open = true;
