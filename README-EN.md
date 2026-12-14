@@ -1,5 +1,7 @@
 # VOT Lingua
 
+> One day, you’ll turn off the translation and realize you can still follow along.
+
 Learn a language right from a video with VOT Lingua: turn on subtitles or a translated voice-over, replay a line, and save it with a timestamp. Export a flashcard to Anki or add the example to a grammar note in Obsidian.
 
 **[Download for Chrome / Edge (ZIP)](https://github.com/vito-www/vot-lingua/releases/latest/download/vot-extension-chrome.zip)** · [All release files](https://github.com/vito-www/vot-lingua/releases/latest) · [Русский](README.md)

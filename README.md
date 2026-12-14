@@ -1,5 +1,7 @@
 # VOT Lingua
 
+> Однажды ты выключишь перевод и поймёшь, что всё ещё понимаешь.
+
 VOT Lingua помогает учить язык прямо по видео: включите субтитры или озвученный перевод, переслушайте реплику и сохраните её с таймкодом. Отправьте карточку в Anki или добавьте пример к правилу в Obsidian.
 
 **[Скачать для Chrome / Edge (ZIP)](https://github.com/vito-www/vot-lingua/releases/latest/download/vot-extension-chrome.zip)** · [Все файлы релиза](https://github.com/vito-www/vot-lingua/releases/latest) · [English](README-EN.md)
