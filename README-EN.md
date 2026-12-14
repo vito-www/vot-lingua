@@ -21,6 +21,8 @@ Node.js is only needed to build from source. To update, unpack the new version i
 - **Translation and AI.** Available language pairs for voice-over depend on the translation service. AI explanations require a configured provider, and their quality depends on the model and language.
 - **English only for now.** Automatic grammar-pattern hints and the listening exercise that asks you to reconstruct a line.
 
+If you find VOT Lingua useful, I plan to bring the exercises and grammar hints to more languages. [Tell me in Issues](https://github.com/vito-www/vot-lingua/issues) which language you would like to see first.
+
 [See the Russian guide for details](GUIDE.md)
 
 ## Long recordings
