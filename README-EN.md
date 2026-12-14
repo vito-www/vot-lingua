@@ -15,6 +15,14 @@ Node.js is only needed to build from source. To update, unpack the new version i
 
 ![VOT Lingua promo: The City Lights Up](media/VOT-Lingua-City.gif)
 
+## Language support
+
+- **Subtitles and flashcards.** You are not limited to English. For example, choose the French subtitle track when the video has one. Replay a line, save it with a timestamp, or export it to Anki when AnkiConnect is set up.
+- **Translation and AI.** Available language pairs for voice-over depend on the translation service. AI explanations require a configured provider, and their quality depends on the model and language.
+- **English only for now.** Automatic grammar-pattern hints and the listening exercise that asks you to reconstruct a line.
+
+[See the Russian guide for details](GUIDE.md)
+
 ## Long recordings
 
 In Chrome, choose **Translate → Local parts** to prepare the voice-over in sequence and resume after a browser restart. If prompted, supply a [parts manifest](src/longVideo/START.txt) with separate, accessible media files. For ordinary on-demand playback use the current part option. Saved parts are kept for up to seven days. Translation does not continue while the tab is closed.
