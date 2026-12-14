@@ -1,8 +1,19 @@
 # VOT Lingua
 
-![VOT Lingua promo: The City Lights Up](media/VOT-Lingua-City.gif)
+Learn a language right from a video with VOT Lingua: turn on subtitles or a translated voice-over, replay a line, and save it with a timestamp. Export a flashcard to Anki or add the example to a grammar note in Obsidian.
 
-VOT Lingua turns subtitled video into language practice. Replay a line, check its meaning, or save it as a draft. The browser extension supports voice-over translation, Anki export, subtitle transfer to asbplayer, and grammar examples in Obsidian.
+**[Download for Chrome / Edge (ZIP)](https://github.com/vito-www/vot-lingua/releases/latest/download/vot-extension-chrome.zip)** · [All release files](https://github.com/vito-www/vot-lingua/releases/latest) · [Русский](README.md)
+
+## Quick start: Chrome and Edge
+
+1. Download and unpack the ZIP into a folder you can keep.
+2. Open `chrome://extensions` or `edge://extensions` and enable Developer mode.
+3. Click **Load unpacked** and select the folder that contains `manifest.json`.
+4. Reload the video tab, choose subtitles in the VOT menu, and open the study panel to replay your first line.
+
+Node.js is only needed to build from source. To update, unpack the new version into the same folder and reload the extension from the extensions page instead of removing it.
+
+![VOT Lingua promo: The City Lights Up](media/VOT-Lingua-City.gif)
 
 ## Long recordings
 
